@@ -85,6 +85,20 @@ namespace l1t {
         }
       }
 
+      /// Independent EM component of a decoded hadronic-calorimeter payload.
+      /// Unlike emEt(), these do not infer the component from total pT and H/E.
+      /// Require Had encoding; caloDigiObj/std::get throw for absent or other encodings.
+      float hadCaloEmPt() const { return std::get<l1ct::HadCaloObj>(caloDigiObj()).floatEmPt(); }
+      int hadCaloHwEmPt() const { return std::get<l1ct::HadCaloObj>(caloDigiObj()).intEmPt(); }
+
+      /// Available decoded HGCal quantities retained in the hadronic payload.
+      /// As above, require Had encoding; no fallback to source-object quantities.
+      float hadCaloSigmaRRTot() const { return std::get<l1ct::HadCaloObj>(caloDigiObj()).floatSrrTot(); }
+      float hadCaloMeanZ() const { return std::get<l1ct::HadCaloObj>(caloDigiObj()).floatMeanZ(); }
+      float hadCaloPiProb() const { return std::get<l1ct::HadCaloObj>(caloDigiObj()).floatPiProb(); }
+      float hadCaloEmProb() const { return std::get<l1ct::HadCaloObj>(caloDigiObj()).floatEmProb(); }
+      float hadCaloPuProb() const { return std::get<l1ct::HadCaloObj>(caloDigiObj()).floatPuProb(); }
+
       void setCaloDigi(const l1ct::HadCaloObj& obj) { setBinaryWord(obj.pack(), HWEncoding::Had); }
 
       void setCaloDigi(const l1ct::EmCaloObj& obj) { setBinaryWord(obj.pack(), HWEncoding::Em); }
