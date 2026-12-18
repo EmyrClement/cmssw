@@ -165,3 +165,91 @@ ctl1PFInputTablesTask = cms.Task(
     ctl1HGCalNoTKClusterTable,
     ctl1HFClusterTable,
 )
+
+
+# PF candidates from each region
+ctl1BarrelPFCandidateTable = cms.EDProducer(
+    "SimpleCorrelatorPFCandidateFlatTableProducer",
+    src = cms.InputTag("l1tLayer1Barrel", "PF"),
+    name = cms.string("CTL1_BarrelPFCandidates"),
+    doc = cms.string("CTL1 barrel internal PF candidates before PUPPI"),
+    cut = cms.string(""),
+    singleton = cms.bool(False),
+    extension = cms.bool(False),
+    variables = cms.PSet(
+        pt = Var("pt()", float, doc = "PF pT in GeV", precision = -1),
+        eta = Var("eta()", float, doc = "Global eta; vertex for charged, calorimeter for neutral candidates", precision = -1),
+        phi = Var("phi()", float, doc = "Global phi in radians; vertex for charged, calorimeter for neutral candidates", precision = -1),
+        pdgId = Var("pdgId()", int, doc = "Particle identity and charge expressed as a PDG ID"),
+        charge = Var("charge()", int, doc = "Electric charge"),
+        hwPt = Var("hwPt()", int, doc = "CTL1 pT code, 0.25 GeV/count"),
+        z0 = Var("z0()", float, doc = "Charged longitudinal impact parameter in cm; zero for neutrals", precision = -1),
+        dxy = Var("dxy()", float, doc = "Decoded sqrt(abs(dxy/cm)), despite accessor name; zero for neutrals", precision = -1),
+        hwZ0 = Var("hwZ0()", int, doc = "Charged longitudinal impact-parameter code; zero for neutrals"),
+        hwDxy = Var("hwDxy()", int, doc = "Charged sqrt(abs(dxy/cm)) code, 1/64 per count; zero for neutrals"),
+        hwTkQuality = Var("hwTkQuality()", "uint", doc = "Charged track quality; zero for neutrals"),
+        hwEmID = Var("hwEmID()", "uint", doc = "Neutral EM-ID bits; zero for charged candidates"),
+        caloEta = Var("caloEta()", float, doc = "Global calorimeter eta", precision = -1),
+        caloPhi = Var("caloPhi()", float, doc = "Global calorimeter phi in radians", precision = -1),
+    ),
+)
+
+ctl1HGCalPFCandidateTable = ctl1BarrelPFCandidateTable.clone(
+    src = cms.InputTag("l1tLayer1HGCal", "PF"),
+    name = cms.string("CTL1_HGCalPFCandidates"),
+    doc = cms.string("CTL1 HGCal internal PF candidates before PUPPI"),
+)
+ctl1HGCalNoTKPFCandidateTable = ctl1BarrelPFCandidateTable.clone(
+    src = cms.InputTag("l1tLayer1HGCalNoTK", "PF"),
+    name = cms.string("CTL1_HGCalNoTKPFCandidates"),
+    doc = cms.string("CTL1 HGCal outside-tracker internal PF candidates before PUPPI"),
+)
+ctl1HFPFCandidateTable = ctl1BarrelPFCandidateTable.clone(
+    src = cms.InputTag("l1tLayer1HF", "PF"),
+    name = cms.string("CTL1_HFPFCandidates"),
+    doc = cms.string("CTL1 HF internal PF candidates before PUPPI"),
+)
+
+# PUPPI candidates from each region
+# Similar format to PF candidates, but without the calorimeter coordinates, and with the PUPPI weight added.
+ctl1BarrelPuppiCandidateTable = ctl1BarrelPFCandidateTable.clone(
+    src = cms.InputTag("l1tLayer1Barrel", "Puppi"),
+    name = cms.string("CTL1_BarrelPuppiCandidates"),
+    doc = cms.string("CTL1 barrel PUPPI output candidates"),
+)
+del ctl1BarrelPuppiCandidateTable.variables.caloEta
+del ctl1BarrelPuppiCandidateTable.variables.caloPhi
+ctl1BarrelPuppiCandidateTable.variables.pt.doc = cms.string("PUPPI-weighted pT in GeV")
+ctl1BarrelPuppiCandidateTable.variables.hwEta = Var("hwEta()", int, doc = "Signed global eta code, pi/720 per count")
+ctl1BarrelPuppiCandidateTable.variables.hwPhi = Var("hwPhi()", int, doc = "Signed global phi code, pi/720 radians per count")
+ctl1BarrelPuppiCandidateTable.variables.puppiWeight = Var(
+    "puppiWeight()", float, doc = "Neutral PUPPI weight; one for surviving charged candidates", precision = -1,
+)
+ctl1BarrelPuppiCandidateTable.variables.hwPuppiWeight = Var(
+    "?(charge() == 0) ? puppiWeight()*256 : 0", "uint",
+    doc = "Neutral nine-bit PUPPI weight code, 1/256 per count; zero for charged candidates (field absent)",
+)
+ctl1HGCalPuppiCandidateTable = ctl1BarrelPuppiCandidateTable.clone(
+    src = cms.InputTag("l1tLayer1HGCal", "Puppi"),
+    name = cms.string("CTL1_HGCalPuppiCandidates"),
+    doc = cms.string("CTL1 HGCal PUPPI output candidates"),
+)
+ctl1HGCalNoTKPuppiCandidateTable = ctl1BarrelPuppiCandidateTable.clone(
+    src = cms.InputTag("l1tLayer1HGCalNoTK", "Puppi"),
+    name = cms.string("CTL1_HGCalNoTKPuppiCandidates"),
+    doc = cms.string("CTL1 HGCal outside-tracker PUPPI output candidates"),
+)
+ctl1HFPuppiCandidateTable = ctl1BarrelPuppiCandidateTable.clone(
+    src = cms.InputTag("l1tLayer1HF", "Puppi"),
+    name = cms.string("CTL1_HFPuppiCandidates"),
+    doc = cms.string("CTL1 HF PUPPI output candidates"),
+)
+
+ctl1PFCandidateTablesTask = cms.Task(
+    ctl1BarrelPFCandidateTable, ctl1HGCalPFCandidateTable,
+    ctl1HGCalNoTKPFCandidateTable, ctl1HFPFCandidateTable,
+)
+ctl1PuppiOutputTablesTask = cms.Task(
+    ctl1BarrelPuppiCandidateTable, ctl1HGCalPuppiCandidateTable,
+    ctl1HGCalNoTKPuppiCandidateTable, ctl1HFPuppiCandidateTable,
+)

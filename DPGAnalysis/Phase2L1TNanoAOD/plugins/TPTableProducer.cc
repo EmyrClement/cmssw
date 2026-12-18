@@ -39,3 +39,7 @@ DEFINE_FWK_MODULE(SimpleGCTTowerFlatTableProducer);
 #include "DataFormats/L1TParticleFlow/interface/PFTrack.h"
 using SimpleCorrelatorPFTrackFlatTableProducer = SimpleFlatTableProducer<l1t::PFTrack>;
 DEFINE_FWK_MODULE(SimpleCorrelatorPFTrackFlatTableProducer);
+
+#include "DataFormats/L1TParticleFlow/interface/PFCandidate.h"
+using SimpleCorrelatorPFCandidateFlatTableProducer = SimpleFlatTableProducer<l1t::PFCandidate>;
+DEFINE_FWK_MODULE(SimpleCorrelatorPFCandidateFlatTableProducer);

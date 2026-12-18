@@ -56,3 +56,21 @@ def add_stored_fall26_tables(process, *, path='nanoAOD_step', extra=False):
 def add_stored_fall26_correlator_tables(process, *, path='nanoAOD_step', extra=False):
     """Extract historical emulator source views, not complete board inputs."""
     return _add_tables(process, 'storedCorrelatorSourcesTask', path, extra, 'storedFall26Tables_cff')
+
+
+def add_ctl1_pf_candidate_tables(process, *, path='nanoAOD_step', extra=False):
+    """Attach internal PF candidates from the four CTL1 regional producers."""
+    return _add_tables(process, 'ctl1PFCandidateTablesTask', path, extra, 'ctl1Tables_cff')
+
+
+def add_ctl1_puppi_tables(process, *, path='nanoAOD_step', extra=False):
+    """Attach PUPPI output candidates from the four CTL1 regional producers."""
+    return _add_tables(process, 'ctl1PuppiOutputTablesTask', path, extra, 'ctl1Tables_cff')
+
+
+def add_ctl1_tables(process, *, path='nanoAOD_step', extra=False):
+    """Attach CTL1 board inputs, PF inputs, PF candidates and PUPPI outputs."""
+    process = add_ctl1_input_tables(process, path=path, extra=extra)
+    process = add_ctl1_pf_input_tables(process, path=path, extra=extra)
+    process = add_ctl1_pf_candidate_tables(process, path=path, extra=extra)
+    return add_ctl1_puppi_tables(process, path=path, extra=extra)
