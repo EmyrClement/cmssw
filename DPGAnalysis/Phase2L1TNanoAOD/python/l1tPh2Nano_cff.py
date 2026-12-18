@@ -83,6 +83,28 @@ def addGenObjects(process):
              genJetAK8FlavourAssociation, 
              genJetAK8FlavourTable]))
 
+    if nano_l1_hlt._isChosen():
+        # GEN-SIM-DIGI-RAW has full genParticles, not MiniAOD pruned/packed
+        # particles. Keep Nano pruning and its mother-index/tau associations.
+        process.finalGenParticles.src = cms.InputTag("genParticles")
+        process.genParticleTask.remove(process.genIso)
+        del process.genParticleTable.externalVariables.iso
+
+        # Rebuild visible AK4 gen jets and flavour associations from GEN,
+        # rather than requiring slimmedGenJets and slimmed flavour products.
+        from RecoJets.Configuration.GenJetParticles_cff import genParticlesForJetsNoNu
+        from RecoJets.JetProducers.ak4GenJets_cfi import ak4GenJets
+        process.genParticlesForJetsNoNu = genParticlesForJetsNoNu.clone()
+        process.ak4GenJetsNoNu = ak4GenJets.clone(src=cms.InputTag("genParticlesForJetsNoNu"))
+        process.genJetTable.src = cms.InputTag("ak4GenJetsNoNu")
+        process.genJetTable.doc = cms.string("AK4 jets made from visible generator particles")
+        process.patJetPartonsNano.particles = cms.InputTag("genParticles")
+        process.genJetFlavourAssociation.jets = process.genJetTable.src
+        process.genJetFlavourTable.src = process.genJetTable.src
+        process.genJetFlavourTable.jetFlavourInfos = cms.InputTag("genJetFlavourAssociation")
+        process.genNanoTask.add(process.genParticlesForJetsNoNu, process.ak4GenJetsNoNu,
+                               process.genJetFlavourAssociation)
+
     return process
 
 def addFullPh2L1Nano(process):
